@@ -16,7 +16,7 @@ level with the rim.
 
 The colours are midnight and coral. Low darkens from the pool's blue to midnight, almost black at the
 bottom. High warms from coral to pale peach at the tip. Nothing should look violet or purple,
-including where the colours meet the blue. The prototype's values are a starting point:
+including where the colours meet the blue. The values come from the prototype:
 
 | | Edge | Centre |
 | --- | --- | --- |
@@ -24,7 +24,11 @@ including where the colours meet the blue. The prototype's values are a starting
 | High, coral | `#FF6236` | `#FFC49A` |
 
 Under the pool are the string's name and one plain instruction, such as "Tighten a little". There is
-no needle, no left and right scale, and no number of cents.
+no needle, no left and right scale, and no number of cents. When the phone is on its side, the words
+are beside the pool instead.
+
+The screen is always dark, so the water stands out. While the microphone isn't allowed or is busy, a
+message about it takes the place of the words.
 
 ## What the player sees
 
@@ -62,7 +66,9 @@ cents off.
 ### A string far off pitch
 
 The vortex gets deeper and faster with distance, but it never stops responding: even far away, a
-small turn of the peg visibly changes it. Near the note, small differences show most.
+small turn of the peg visibly changes it. Near the note, small differences show most. Even right on
+the note there's a very slight vortex until the string counts as in tune, so flat, blue water always
+means in tune.
 
 The starting boundaries for the words are 4, 20 and 100 cents.
 
@@ -83,7 +89,8 @@ clearly belongs to another string moves to that one.
 
 When a string fades, the last reading stays, dimmed, so the player can look up after turning the peg.
 The next pluck brings it back to life. A sound that isn't close to any string is treated the same way:
-the last words stay, dimmed.
+the last words stay, dimmed. "Which string is this?" and its buttons aren't dimmed, because the player
+can still answer.
 
 ## Tilt
 
@@ -99,14 +106,14 @@ straight down, where a dip and a peak look alike. Tuna remembers the angle.
   as "A string, low. Tighten a little." It speaks when the words change, not with every reading. The
   tilt slider is adjustable and labelled "Viewing angle".
 - **Dynamic Type:** all text scales. At large sizes the pool shrinks to make room, and the words are
-  never cut off.
+  never cut off. If there still isn't room, the screen scrolls.
 - **Reduce Motion:** nothing spins or ripples. The shape and colours still show direction and
-  distance, and in tune is the lit rim.
+  distance, easing from one to the next, and in tune is the lit rim.
 
-## What the listening code needs first
+## Not built yet
 
 - Nothing tells noise from silence. Until something does, a noisy room looks like "Nothing heard yet".
-- VoiceOver speaks through the phone while the microphone is listening. Check on a real iPhone that
+- VoiceOver doesn't announce changes yet. It speaks through the phone while the microphone is listening. Check on a real iPhone that
   Tuna doesn't take its voice for a string.
 
 ## Later

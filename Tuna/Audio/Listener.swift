@@ -22,6 +22,9 @@ final class Listener {
     private(set) var status = Status.starting
     /// The last steady pitch, kept after the string goes quiet.
     private(set) var heard: Heard?
+    /// How far the last known string was from its note. Kept through stray and unsure sounds, as the
+    /// guidance is.
+    private(set) var cents: Double?
     /// Whether a pitch is sounding right now.
     private(set) var isSounding = false
     /// What to tell the player.
@@ -90,7 +93,11 @@ final class Listener {
 
     private func take(_ match: StringMatch?, at frequency: Double) {
         heard = Heard(frequency: frequency, match: match)
-        if case .unsure = match { unsureFrequency = frequency }
+        switch match {
+        case .known(_, let cents): self.cents = cents
+        case .unsure: unsureFrequency = frequency
+        case nil: break
+        }
         guide.hear(match, at: time)
     }
 

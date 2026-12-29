@@ -8,7 +8,7 @@ struct TunaApp: App {
     var body: some Scene {
         WindowGroup {
             if !Self.isHostingUnitTests {
-                ListeningView(listener: listener)
+                TunerView(listener: listener)
             }
         }
     }
@@ -24,9 +24,7 @@ struct TunaApp: App {
 
     private static func makeSource() -> any AudioSource {
         #if DEBUG
-        if let frequency = SampleSource.requestedFrequency {
-            return SampleSource(frequency: frequency)
-        }
+        if let script = SampleScript.requested { return SampleSource(script: script) }
         #endif
         return Microphone()
     }
