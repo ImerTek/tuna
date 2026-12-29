@@ -26,8 +26,9 @@ final class Listener {
     private(set) var isSounding = false
 
     /// Always standard when the app opens; other tunings will be a deliberate choice.
-    let tuning = Tuning.standard
+    var tuning: Tuning { follower.tuning }
 
+    private var follower = StringFollower(tuning: .standard)
     private let source: any AudioSource
 
     init(source: any AudioSource) {
@@ -58,13 +59,21 @@ final class Listener {
         }
     }
 
+    /// Answers "Which string is this?". Ignored unless the string is one of the two on offer, since
+    /// another pluck may have settled the question just before the tap.
+    func choose(_ string: GuitarString) {
+        guard let heard, case .unsure(let lower, let higher) = heard.match,
+              string == lower || string == higher else { return }
+        self.heard = Heard(frequency: heard.frequency, match: follower.choose(string, at: heard.frequency))
+    }
+
     private func follow(_ feed: AudioFeed) async {
         var tracker = PitchTracker(sampleRate: feed.sampleRate)
         for await samples in feed.samples {
             let frequency = tracker.add(samples)
             isSounding = frequency != nil
             if let frequency {
-                heard = Heard(frequency: frequency, match: tuning.match(for: frequency))
+                heard = Heard(frequency: frequency, match: follower.match(for: frequency))
             }
         }
     }

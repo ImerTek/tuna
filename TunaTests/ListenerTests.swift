@@ -1,16 +1,19 @@
+import Foundation
 import Testing
 import TunaCore
 @testable import Tuna
 
 @MainActor
 struct ListenerTests {
-    /// Hands over one pluck per start, then ends as if interrupted.
+    /// Hands over one pluck per start, then ends as if interrupted. Once it runs out, the feed stays
+    /// open for `pluck(_:)`.
     private final class ScriptedSource: AudioSource {
         var isAllowed = true
         var failuresLeft = 0
         var frequencies: [Double]
         private(set) var starts = 0
         private(set) var isRunning = false
+        private var continuation: AsyncStream<[Float]>.Continuation?
 
         init(_ frequencies: [Double]) {
             self.frequencies = frequencies
@@ -26,12 +29,16 @@ struct ListenerTests {
             }
             isRunning = true
             let (samples, continuation) = AsyncStream.makeStream(of: [Float].self)
+            self.continuation = continuation
             if !frequencies.isEmpty {
-                let frequency = frequencies.removeFirst()
-                continuation.yield(SamplePluck.samples(frequency: frequency, sampleRate: 48_000, seconds: 0.3))
+                pluck(frequencies.removeFirst())
                 continuation.finish()
             }
             return AudioFeed(sampleRate: 48_000, samples: samples)
+        }
+
+        func pluck(_ frequency: Double) {
+            continuation?.yield(SamplePluck.samples(frequency: frequency, sampleRate: 48_000, seconds: 0.3))
         }
 
         func stop() { isRunning = false }
@@ -50,8 +57,8 @@ struct ListenerTests {
         let listener = Listener(source: source)
         let running = Task { await listener.run() }
 
-        try await wait { listener.heard?.match?.string.number == 5 }
-        try await wait { listener.heard?.match?.string.number == 3 }
+        try await wait { listener.heard?.match?.string?.number == 5 }
+        try await wait { listener.heard?.match?.string?.number == 3 }
         #expect(source.starts >= 3)
 
         running.cancel()
@@ -59,6 +66,52 @@ struct ListenerTests {
         #expect(!source.isRunning)
         #expect(!listener.isSounding)
         #expect(listener.heard != nil)
+    }
+
+    /// Plucks a string some cents away from A, and waits until the listener has heard it.
+    private func pluck(_ centsFromA: Double, on source: ScriptedSource, heardBy listener: Listener) async throws {
+        let frequency = 110 * pow(2, centsFromA / 1200)
+        source.pluck(frequency)
+        try await wait { listener.heard.map { abs(1200 * log2($0.frequency / frequency)) < 5 } ?? false }
+    }
+
+    private func listening(_ body: (ScriptedSource, Listener) async throws -> Void) async throws {
+        let source = ScriptedSource([])
+        let listener = Listener(source: source)
+        let running = Task { await listener.run() }
+        defer { running.cancel() }
+        try await wait { listener.status == .listening }
+        try await body(source, listener)
+    }
+
+    @Test func keepsToAStringTurnedThroughTheUnsureZoneUntilAnotherIsPlucked() async throws {
+        try await listening { source, listener in
+            for cents in stride(from: 0.0, through: 360, by: 40) {
+                try await pluck(cents, on: source, heardBy: listener)
+                #expect(listener.heard?.match?.string?.name == "A", "\(cents) cents")
+            }
+            // G, in tune.
+            try await pluck(1000, on: source, heardBy: listener)
+            #expect(listener.heard?.match?.string?.name == "G")
+        }
+    }
+
+    @Test func asksWhichStringAndKeepsToTheAnswer() async throws {
+        try await listening { source, listener in
+            let strings = listener.tuning.strings
+            try await pluck(300, on: source, heardBy: listener)
+            #expect(listener.heard?.match == .unsure(strings[1], strings[2]))
+
+            listener.choose(strings[5])
+            #expect(listener.heard?.match == .unsure(strings[1], strings[2]), "High E wasn't on offer")
+
+            listener.choose(strings[1])
+            #expect(listener.heard?.match?.string?.name == "A")
+            for cents in [300.0, 265, 230] {
+                try await pluck(cents, on: source, heardBy: listener)
+                #expect(listener.heard?.match?.string?.name == "A", "\(cents) cents")
+            }
+        }
     }
 
     @Test func neverStartsWithoutPermission() async {

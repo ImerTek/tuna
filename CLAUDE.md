@@ -33,16 +33,20 @@ design, and never fall back on a needle. There's no app icon yet, so
 
 ## How it hears a string
 
-`Microphone` → `Listener` → `PitchTracker` → `PitchDetector` → `Tuning.match(for:)`
+`Microphone` → `Listener` → `PitchTracker` → `PitchDetector` → `StringFollower`
 
 - `Packages/TunaCore` holds the last three. It imports Foundation only, builds in Swift 6 mode, and
   stays at iOS 18 / macOS 15 so its tests run without a simulator.
 - `PitchDetector` uses the YIN method on 85 ms of sound. `PitchTracker` wants three readings in a
   row to agree before it reports a pitch.
-- `StringMatch.isSure` is false when the next string is nearly as likely.
+- `Tuning.match(for:)` judges one pitch on its own. `StringFollower` builds on it to keep to a known
+  string while the pitch moves gradually.
+- `StringMatch` is `.unsure`, with both likely strings, when the next string is nearly as likely.
+  `Listener.choose(_:)` passes in the player's answer.
 - `Microphone` ends its feed on an interruption or a change of microphone, and `Listener` reopens
   it. Sound stays in memory and is never stored.
-- Launch a Debug build with `-samplePluck 110` to play it an invented string at 110 Hz.
+- Launch a Debug build with `-samplePluck 110` to play it an invented string at 110 Hz, or
+  `-samplePluck 130.8` for one it has to ask about.
 
 ## Testing
 

@@ -43,8 +43,16 @@ struct ListeningView: View {
             Text(stringText(heard.match))
                 .font(.largeTitle.bold())
                 .accessibilityIdentifier("string")
-            if let match = heard.match {
-                Text("\(match.cents, format: .number.precision(.fractionLength(0)).sign(strategy: .always())) cents")
+            if case .known(_, let cents) = heard.match {
+                Text("\(cents, format: .number.precision(.fractionLength(0)).sign(strategy: .always())) cents")
+            }
+            if case .unsure(let lower, let higher) = heard.match {
+                HStack {
+                    ForEach([lower, higher], id: \.self) { string in
+                        Button(string.name) { listener.choose(string) }
+                    }
+                }
+                .buttonStyle(.bordered)
             }
             Text("\(heard.frequency, format: .number.precision(.fractionLength(1))) Hz")
             Text("Nearest note: \(noteName(heard.frequency))")
@@ -64,11 +72,11 @@ struct ListeningView: View {
     }
 
     private func stringText(_ match: StringMatch?) -> LocalizedStringKey {
-        guard let match else { return "Not a string I know" }
-        let string = match.string
-        return match.isSure
-            ? "String \(string.number): \(string.note.name)"
-            : "Maybe string \(string.number): \(string.note.name)"
+        switch match {
+        case .known(let string, _): "String \(string.number): \(string.name)"
+        case .unsure: "Which string is this?"
+        case nil: "Not a string I know"
+        }
     }
 
     private func noteName(_ frequency: Double) -> String {
