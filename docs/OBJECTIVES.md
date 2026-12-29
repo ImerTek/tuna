@@ -12,12 +12,12 @@ What the owner has decided, and what is still open. Agreed December 2026.
   deliberate choice each time, clearly shown on screen.
 - **Audience:** mainly the owner. iPhone, iOS 27 or later, with no support for older versions.
 - **Names:** "ImerTek Tuna" in the App Store, "Tuna" everywhere else.
-- **Not another tuner app:** don't copy, mirror or take cues from existing tuner apps.
+- **Not another tuner app:** don't copy, mirror or take cues from existing tuner apps. In particular,
+  no needle bouncing left and right.
+- **How the app guides you to the right pitch:** a round pool of water that sinks when the string is
+  low, rises when it's high, and lies flat, calm and blue when it's in tune, with a plain instruction
+  to tighten or loosen. Low is midnight and high is coral. [`DESIGN.md`](DESIGN.md) has the details.
 
 ## Open
 
-- **How the app guides you to the right pitch.** The owner has ideas and is designing this
-  separately. The one thing ruled out is the standard tuner look: a needle bouncing left and right
-  that keeps telling you to tighten or loosen. Don't design or build this part until the owner
-  has settled it.
 - Which alternate tunings to include, and how to choose one.
