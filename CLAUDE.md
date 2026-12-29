@@ -13,20 +13,24 @@ binding: no ads, accounts, tracking or analytics; everything stays on the device
 offline; one job, no upsells. Anything that would change the App Store privacy label ("Data Not
 Collected") needs the owner's decision first.
 
-**Current Status:** repo set up December 2026. There is no Xcode project yet. The objectives and
-scope haven't been agreed, so don't start on features or assume any before the owner has.
+**Current Status:** repo set up December 2026. There is no Xcode project yet. What's decided and
+what's still open is in [`docs/OBJECTIVES.md`](docs/OBJECTIVES.md); read it before starting work.
+In particular, how the app shows you're in tune is the owner's separate design project: don't
+design or build it, and don't fall back on a needle, until that's settled.
 
 ## Tech Stack
 
-Not decided. The house defaults are in the studio's
-[`APP_LIFECYCLE.md`](https://github.com/ImerTek/studio/blob/main/APP_LIFECYCLE.md#starting-an-app).
-[ImerTek/scan](https://github.com/ImerTek/scan) is the existing app to compare against; its
-minimum iOS version is newer than the house default, so ask which one Tuna should follow.
+- **iOS Target:** 27.0, iPhone only, the same as [ImerTek/scan](https://github.com/ImerTek/scan).
+  Use new APIs freely, with no `#available` checks.
+- Otherwise the house defaults in the studio's
+  [`APP_LIFECYCLE.md`](https://github.com/ImerTek/studio/blob/main/APP_LIFECYCLE.md#starting-an-app)
+  apply, including keeping logic with no UI in a Foundation-only local Swift package.
 
 ## Testing
 
-The owner runs the tests. Claude may compile with `xcodebuild build` but not run tests, unless the
-owner changes this section to authorize it.
+**Claude is authorized to build and run the automated tests in this project.** This overrides the
+global "the user runs tests" default. Run them after code changes, and report failures with their
+output. The owner does the testing that needs a real guitar.
 
 ## Git Workflow
 
