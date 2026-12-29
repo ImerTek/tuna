@@ -13,24 +13,45 @@ binding: no ads, accounts, tracking or analytics; everything stays on the device
 offline; one job, no upsells. Anything that would change the App Store privacy label ("Data Not
 Collected") needs the owner's decision first.
 
-**Current Status:** repo set up December 2026. There is no Xcode project yet. What's decided and
-what's still open is in [`docs/OBJECTIVES.md`](docs/OBJECTIVES.md); read it before starting work.
-In particular, how the app shows you're in tune is the owner's separate design project: don't
-design or build it, and don't fall back on a needle, until that's settled.
+**Current Status:** the app hears a plucked string and names it, on a bare test screen
+(`ListeningView`). It hasn't been tried with a real guitar yet. What's decided and what's still open
+is in [`docs/OBJECTIVES.md`](docs/OBJECTIVES.md); read it before starting work. In particular, how
+the app shows you're in tune is the owner's separate design project: don't design or build it,
+don't dress up the test screen, and don't fall back on a needle, until that's settled. There's no
+app icon yet, so `ASSETCATALOG_COMPILER_APPICON_NAME` is unset.
 
 ## Tech Stack
 
+- **Xcode:** 27.3. The project is in Xcode 27's text format, `Tuna.xcodeproj/project.xcproj`. It can
+  be edited by hand while Xcode is closed.
 - **iOS Target:** 27.0, iPhone only, the same as [ImerTek/scan](https://github.com/ImerTek/scan).
   Use new APIs freely, with no `#available` checks.
-- Otherwise the house defaults in the studio's
-  [`APP_LIFECYCLE.md`](https://github.com/ImerTek/studio/blob/main/APP_LIFECYCLE.md#starting-an-app)
-  apply, including keeping logic with no UI in a Foundation-only local Swift package.
+- **Swift:** 5.0 language mode, `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor` in the app target. The
+  test targets don't have it, so mark test suites that touch app types `@MainActor`.
+- SwiftUI and AVFAudio. No dependencies.
+
+## How it hears a string
+
+`Microphone` → `Listener` → `PitchTracker` → `PitchDetector` → `Tuning.match(for:)`
+
+- `Packages/TunaCore` holds the last three. It imports Foundation only, builds in Swift 6 mode, and
+  stays at iOS 18 / macOS 15 so its tests run without a simulator.
+- `PitchDetector` uses the YIN method on 85 ms of sound. `PitchTracker` wants three readings in a
+  row to agree before it reports a pitch.
+- `StringMatch.isSure` is false when the next string is nearly as likely.
+- `Microphone` ends its feed on an interruption or a change of microphone, and `Listener` reopens
+  it. Sound stays in memory and is never stored.
+- Launch a Debug build with `-samplePluck 110` to play it an invented string at 110 Hz.
 
 ## Testing
 
 **Claude is authorized to build and run the automated tests in this project.** This overrides the
 global "the user runs tests" default. Run them after code changes, and report failures with their
 output. The owner does the testing that needs a real guitar.
+
+- **TunaCore:** `cd Packages/TunaCore && swift test`
+- **App:** `xcodebuild test -project Tuna.xcodeproj -scheme Tuna -destination 'platform=iOS Simulator,name=iPhone 18 Pro,OS=27.0' -parallel-testing-enabled NO`.
+  Use one simulator at a time: booting several at once overloads the Mac and the runs hang.
 
 ## Git Workflow
 
