@@ -14,11 +14,12 @@ offline; one job, no upsells. Anything that would change the App Store privacy l
 Collected") needs the owner's decision first.
 
 **Current Status:** the app hears a plucked string and names it, on a bare test screen
-(`ListeningView`). It hasn't been tried with a real guitar yet. What's decided and what's still open
-is in [`docs/OBJECTIVES.md`](docs/OBJECTIVES.md); read it before starting work. In particular, how
-the app shows you're in tune is the owner's separate design project: don't design or build it,
-don't dress up the test screen, and don't fall back on a needle, until that's settled. There's no
-app icon yet, so `ASSETCATALOG_COMPILER_APPICON_NAME` is unset.
+(`ListeningView`). The owner has tried it with a real guitar and it works. What's decided and what's
+still open is in [`docs/OBJECTIVES.md`](docs/OBJECTIVES.md); read it before starting work. How the app
+guides you to the right pitch is settled but not built: a pool of water that sinks, rises or lies
+flat. Follow [`docs/DESIGN.md`](docs/DESIGN.md) when building it, don't take the test screen as a
+design, and never fall back on a needle. There's no app icon yet, so
+`ASSETCATALOG_COMPILER_APPICON_NAME` is unset.
 
 ## Tech Stack
 

@@ -4,8 +4,9 @@ A free guitar tuner for iPhone. No ads, no accounts, no tracking. See
 [ImerTek's principles](https://github.com/ImerTek/studio/blob/main/PRINCIPLES.md).
 
 **Status:** in early development, and not in the App Store. It can hear a plucked string and name it
-on a plain test screen. How it will guide you to the right pitch is still being designed.
-[`docs/OBJECTIVES.md`](docs/OBJECTIVES.md) has what's decided so far.
+on a plain test screen. How it will guide you to the right pitch is designed but not built yet: see
+[`docs/DESIGN.md`](docs/DESIGN.md). [`docs/OBJECTIVES.md`](docs/OBJECTIVES.md) has what's decided so
+far.
 
 ## Building it
 
