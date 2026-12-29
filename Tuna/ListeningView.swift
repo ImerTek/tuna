@@ -2,8 +2,8 @@ import SwiftUI
 import TunaCore
 import UIKit
 
-/// A bare screen for testing string recognition with real guitars. It isn't the app's design:
-/// how Tuna guides you to the right pitch is still being decided (see docs/OBJECTIVES.md).
+/// A bare screen for testing string recognition and guidance with real guitars. It isn't the app's
+/// design, which is in docs/DESIGN.md.
 struct ListeningView: View {
     let listener: Listener
 
@@ -21,6 +21,12 @@ struct ListeningView: View {
                         if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
                     }
                     .buttonStyle(.borderedProminent)
+                }
+                if listener.status == .listening || listener.heard != nil {
+                    Text(listener.guidance.words)
+                        .font(.title)
+                        .opacity(listener.guidance.isFaded ? 0.6 : 1)
+                        .accessibilityIdentifier("guidance")
                 }
                 if let heard = listener.heard {
                     readings(heard)
@@ -46,7 +52,7 @@ struct ListeningView: View {
             if case .known(_, let cents) = heard.match {
                 Text("\(cents, format: .number.precision(.fractionLength(0)).sign(strategy: .always())) cents")
             }
-            if case .unsure(let lower, let higher) = heard.match {
+            if case .ask(let lower, let higher) = listener.guidance.message {
                 HStack {
                     ForEach([lower, higher], id: \.self) { string in
                         Button(string.name) { listener.choose(string) }
@@ -65,7 +71,7 @@ struct ListeningView: View {
     private var statusText: LocalizedStringKey {
         switch listener.status {
         case .starting: "Starting…"
-        case .listening: listener.isSounding ? "Hearing a string" : "Pluck a string"
+        case .listening: listener.isSounding ? "Hearing a string" : "Listening"
         case .notAllowed: "Tuna needs the microphone to hear your guitar. You can allow it in Settings."
         case .unavailable: "The microphone is busy. Tuna will keep trying."
         }
@@ -74,7 +80,7 @@ struct ListeningView: View {
     private func stringText(_ match: StringMatch?) -> LocalizedStringKey {
         switch match {
         case .known(let string, _): "String \(string.number): \(string.name)"
-        case .unsure: "Which string is this?"
+        case .unsure(let lower, let higher): "\(lower.name) or \(higher.name)"
         case nil: "Not a string I know"
         }
     }

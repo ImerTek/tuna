@@ -13,12 +13,12 @@ binding: no ads, accounts, tracking or analytics; everything stays on the device
 offline; one job, no upsells. Anything that would change the App Store privacy label ("Data Not
 Collected") needs the owner's decision first.
 
-**Current Status:** the app hears a plucked string and names it, on a bare test screen
-(`ListeningView`). The owner has tried it with a real guitar and it works. What's decided and what's
-still open is in [`docs/OBJECTIVES.md`](docs/OBJECTIVES.md); read it before starting work. How the app
-guides you to the right pitch is settled but not built: a pool of water that sinks, rises or lies
-flat. Follow [`docs/DESIGN.md`](docs/DESIGN.md) when building it, don't take the test screen as a
-design, and never fall back on a needle. There's no app icon yet, so
+**Current Status:** the app hears a plucked string, names it and says how to tune it, on a bare test
+screen (`ListeningView`). The owner has tried it with a real guitar and it works. What's decided and
+what's still open is in [`docs/OBJECTIVES.md`](docs/OBJECTIVES.md); read it before starting work.
+How the app shows the way to the right pitch is settled but not built: a pool of water that sinks,
+rises or lies flat. Follow [`docs/DESIGN.md`](docs/DESIGN.md) when building it, don't take the test
+screen as a design, and never fall back on a needle. There's no app icon yet, so
 `ASSETCATALOG_COMPILER_APPICON_NAME` is unset.
 
 ## Tech Stack
@@ -33,9 +33,9 @@ design, and never fall back on a needle. There's no app icon yet, so
 
 ## How it hears a string
 
-`Microphone` → `Listener` → `PitchTracker` → `PitchDetector` → `StringFollower`
+`Microphone` → `Listener` → `PitchTracker` → `PitchDetector` → `StringFollower` → `StringGuide`
 
-- `Packages/TunaCore` holds the last three. It imports Foundation only, builds in Swift 6 mode, and
+- `Packages/TunaCore` holds the last four. It imports Foundation only, builds in Swift 6 mode, and
   stays at iOS 18 / macOS 15 so its tests run without a simulator.
 - `PitchDetector` uses the YIN method on 85 ms of sound. `PitchTracker` wants three readings in a
   row to agree before it reports a pitch.
@@ -43,6 +43,9 @@ design, and never fall back on a needle. There's no app icon yet, so
   string while the pitch moves gradually.
 - `StringMatch` is `.unsure`, with both likely strings, when the next string is nearly as likely.
   `Listener.choose(_:)` passes in the player's answer.
+- `StringGuide` turns matches into `Guidance`: the words, and whether they've faded. Its numbers are in
+  `Guidance.swift`. The caller passes in the time; `Listener` counts seconds of sound received, so
+  tests don't wait.
 - `Microphone` ends its feed on an interruption or a change of microphone, and `Listener` reopens
   it. Sound stays in memory and is never stored.
 - Launch a Debug build with `-samplePluck 110` to play it an invented string at 110 Hz, or

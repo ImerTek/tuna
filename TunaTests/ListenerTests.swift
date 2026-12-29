@@ -41,6 +41,10 @@ struct ListenerTests {
             continuation?.yield(SamplePluck.samples(frequency: frequency, sampleRate: 48_000, seconds: 0.3))
         }
 
+        func fallSilent() {
+            continuation?.yield(Array(repeating: 0, count: 14_400))
+        }
+
         func stop() { isRunning = false }
     }
 
@@ -111,6 +115,48 @@ struct ListenerTests {
                 try await pluck(cents, on: source, heardBy: listener)
                 #expect(listener.heard?.match?.string?.name == "A", "\(cents) cents")
             }
+        }
+    }
+
+    @Test func guidesAStringIntoTuneAndKeepsTheWordsWhenItFades() async throws {
+        try await listening { source, listener in
+            let a = listener.tuning.strings[1]
+            #expect(listener.guidance == Guidance(.pluck))
+
+            for (cents, instruction) in [(-60.0, Instruction.tighten), (-12, .tightenALittle), (0, .almostThere)] {
+                try await pluck(cents, on: source, heardBy: listener)
+                #expect(listener.guidance == Guidance(.tune(a, instruction)))
+            }
+            // Each pluck is 0.3 seconds of sound, so two more pass the half second.
+            source.pluck(110)
+            source.pluck(110)
+            try await wait { listener.guidance == Guidance(.tune(a, .inTune)) }
+
+            source.fallSilent()
+            try await wait { !listener.isSounding }
+            #expect(listener.guidance == Guidance(.tune(a, .inTune), isFaded: true))
+
+            // D, a little flat.
+            try await pluck(488, on: source, heardBy: listener)
+            #expect(listener.guidance == Guidance(.tune(listener.tuning.strings[2], .tightenALittle)))
+        }
+    }
+
+    @Test func takesTheAnswerAfterTheStringHasFaded() async throws {
+        try await listening { source, listener in
+            let strings = listener.tuning.strings
+            try await pluck(300, on: source, heardBy: listener)
+            #expect(listener.guidance == Guidance(.ask(strings[1], strings[2])))
+
+            // A stray sound far above every string mustn't take the question away.
+            try await pluck(2600, on: source, heardBy: listener)
+            #expect(listener.heard?.match == nil)
+            source.fallSilent()
+            try await wait { !listener.isSounding }
+            #expect(listener.guidance == Guidance(.ask(strings[1], strings[2]), isFaded: true))
+
+            listener.choose(strings[2])
+            #expect(listener.guidance == Guidance(.tune(strings[2], .tightenALot), isFaded: true))
         }
     }
 
