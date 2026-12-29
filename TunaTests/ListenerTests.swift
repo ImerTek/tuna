@@ -136,6 +136,13 @@ struct ListenerTests {
             try await wait { !listener.isSounding }
             #expect(listener.guidance == Guidance(.tune(a, .inTune), isFaded: true))
 
+            // A stray sound mustn't change how far off the water shows.
+            let cents = try #require(listener.cents)
+            #expect(abs(cents) < 3)
+            try await pluck(2600, on: source, heardBy: listener)
+            #expect(listener.heard?.match == nil)
+            #expect(listener.cents == cents)
+
             // D, a little flat.
             try await pluck(488, on: source, heardBy: listener)
             #expect(listener.guidance == Guidance(.tune(listener.tuning.strings[2], .tightenALittle)))
