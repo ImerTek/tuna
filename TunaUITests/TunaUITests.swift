@@ -9,6 +9,7 @@ final class TunaUITests: XCTestCase {
         let string = app.staticTexts["string"]
         XCTAssertTrue(string.waitForExistence(timeout: 10))
         XCTAssertEqual(string.label, "String 5: A")
+        XCTAssertTrue(app.staticTexts["In tune"].waitForExistence(timeout: 10))
     }
 
     @MainActor
@@ -19,10 +20,12 @@ final class TunaUITests: XCTestCase {
         app.launch()
         let string = app.staticTexts["string"]
         XCTAssertTrue(string.waitForExistence(timeout: 10))
-        XCTAssertEqual(string.label, "Which string is this?")
+        XCTAssertEqual(string.label, "A or D")
+        XCTAssertEqual(app.staticTexts["guidance"].label, "Which string is this?")
         XCTAssertTrue(app.buttons["D"].exists)
         app.buttons["A"].tap()
         XCTAssertTrue(app.buttons["A"].waitForNonExistence(timeout: 5))
         XCTAssertEqual(string.label, "String 5: A")
+        XCTAssertEqual(app.staticTexts["guidance"].label, "Loosen a lot")
     }
 }

@@ -24,11 +24,18 @@ final class Listener {
     private(set) var heard: Heard?
     /// Whether a pitch is sounding right now.
     private(set) var isSounding = false
+    /// What to tell the player.
+    var guidance: Guidance { guide.guidance }
 
     /// Always standard when the app opens; other tunings will be a deliberate choice.
     var tuning: Tuning { follower.tuning }
 
     private var follower = StringFollower(tuning: .standard)
+    private var guide = StringGuide()
+    /// Seconds of sound taken in so far, which is the guide's clock.
+    private var time = 0.0
+    /// The pitch behind the latest "Which string is this?".
+    private var unsureFrequency: Double?
     private let source: any AudioSource
 
     init(source: any AudioSource) {
@@ -44,7 +51,7 @@ final class Listener {
         }
         defer {
             source.stop()
-            isSounding = false
+            goQuiet()
         }
         while !Task.isCancelled {
             do {
@@ -54,7 +61,7 @@ final class Listener {
             } catch {
                 status = .unavailable
             }
-            isSounding = false
+            goQuiet()
             try? await Task.sleep(for: .milliseconds(500))
         }
     }
@@ -62,19 +69,33 @@ final class Listener {
     /// Answers "Which string is this?". Ignored unless the string is one of the two on offer, since
     /// another pluck may have settled the question just before the tap.
     func choose(_ string: GuitarString) {
-        guard let heard, case .unsure(let lower, let higher) = heard.match,
+        guard case .ask(let lower, let higher) = guidance.message, let unsureFrequency,
               string == lower || string == higher else { return }
-        self.heard = Heard(frequency: heard.frequency, match: follower.choose(string, at: heard.frequency))
+        take(follower.choose(string, at: unsureFrequency), at: unsureFrequency)
+        if !isSounding { guide.fade() }
     }
 
     private func follow(_ feed: AudioFeed) async {
         var tracker = PitchTracker(sampleRate: feed.sampleRate)
         for await samples in feed.samples {
-            let frequency = tracker.add(samples)
-            isSounding = frequency != nil
-            if let frequency {
-                heard = Heard(frequency: frequency, match: follower.match(for: frequency))
+            time += Double(samples.count) / feed.sampleRate
+            if let frequency = tracker.add(samples) {
+                isSounding = true
+                take(follower.match(for: frequency), at: frequency)
+            } else {
+                goQuiet()
             }
         }
+    }
+
+    private func take(_ match: StringMatch?, at frequency: Double) {
+        heard = Heard(frequency: frequency, match: match)
+        if case .unsure = match { unsureFrequency = frequency }
+        guide.hear(match, at: time)
+    }
+
+    private func goQuiet() {
+        isSounding = false
+        guide.fade()
     }
 }

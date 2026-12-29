@@ -44,7 +44,9 @@ Grey water matters: a silent room must never look like a string that's in tune.
 ### The words
 
 The instruction is steady, not nagging. It changes only once the pitch is clearly past a boundary,
-so it never flickers between two phrases.
+so it never flickers between two phrases. "Clearly past" is 1 cent beyond the 4 cent boundary, 3
+beyond 20 and 10 beyond 100, in either direction. The first reading of a string has no words to keep,
+so it goes by the boundaries alone.
 
 The two E strings need different names, such as "Low E" and "High E".
 
@@ -52,6 +54,10 @@ The two E strings need different names, such as "Low E" and "High E".
 
 Within 3 cents, held for half a second, so passing through the note doesn't count. Once there, it
 stays in tune until the pitch is more than 6 cents off.
+
+Going past 3 cents or falling silent starts the half second again. A new string starts afresh. The
+same string plucked again carries on, so one that was in tune still is unless it's now more than 6
+cents off.
 
 ### A string far off pitch
 
@@ -76,7 +82,8 @@ clearly belongs to another string moves to that one.
 ### A quiet or noisy room
 
 When a string fades, the last reading stays, dimmed, so the player can look up after turning the peg.
-The next pluck brings it back to life.
+The next pluck brings it back to life. A sound that isn't close to any string is treated the same way:
+the last words stay, dimmed.
 
 ## Tilt
 
@@ -109,4 +116,5 @@ or how much the words say. The first release ships with the choices above.
 
 ## Still to settle
 
-- The exact numbers, after trying them on a real guitar.
+- The exact numbers, including how far counts as clearly past a boundary, after trying them on a real
+  guitar.
