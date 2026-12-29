@@ -98,11 +98,6 @@ straight down, where a dip and a peak look alike. Tuna remembers the angle.
 
 ## What the listening code needs first
 
-- `Tuning.match(for:)` treats every reading on its own. It needs to keep to a known string, as above.
-  Without that, a string about 170 cents off already counts as unsure (about 130 cents between G and
-  B).
-- `StringMatch` gives only the likeliest string. Asking "Which string is this?" needs the second one
-  too.
 - Nothing tells noise from silence. Until something does, a noisy room looks like "Nothing heard yet".
 - VoiceOver speaks through the phone while the microphone is listening. Check on a real iPhone that
   Tuna doesn't take its voice for a string.
